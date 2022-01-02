@@ -1,0 +1,8 @@
+{
+  "name": "formguard-ui",
+  "version": "1.0.0",
+  "description": "Month 01 (Jan 2022) — Accessible, schema-backed multi-step onboarding wizard with local draft persistence, idempotent API submission, and EN/RW/FR localization.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
