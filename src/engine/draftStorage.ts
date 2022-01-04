@@ -105,3 +105,56 @@ export function loadDraft(storage: StorageLike | null | undefined): LoadedDraftR
 
   if (record.schemaVersion !== DRAFT_SCHEMA_VERSION) {
     recovered = true;
+  }
+
+  let currentStep = 0;
+  if (typeof record.currentStep === 'number' && Number.isInteger(record.currentStep)) {
+    if (record.currentStep < 0 || record.currentStep > 3) {
+      recovered = true;
+      currentStep = Math.max(0, Math.min(3, record.currentStep));
+    } else {
+      currentStep = record.currentStep;
+    }
+  } else {
+    recovered = true;
+  }
+
+  const idempotencyKey =
+    typeof record.idempotencyKey === 'string' &&
+    /^[a-zA-Z0-9_-]{16,128}$/.test(record.idempotencyKey)
+      ? record.idempotencyKey
+      : ((recovered = true), fresh.idempotencyKey);
+
+  const rawValues =
+    record.values && typeof record.values === 'object' && !Array.isArray(record.values)
+      ? (record.values as Record<string, unknown>)
+      : ((recovered = true), {});
+
+  const salvagedValues: OnboardingDraftValues = {
+    applicantFullName: sanitizeString(rawValues.applicantFullName, INITIAL_DRAFT_VALUES.applicantFullName),
+    nationalId: sanitizeString(rawValues.nationalId, INITIAL_DRAFT_VALUES.nationalId, 16),
+    phoneE164: sanitizeString(rawValues.phoneE164, INITIAL_DRAFT_VALUES.phoneE164, 16),
+    preferredLocale: isOneOf(rawValues.preferredLocale, SUPPORTED_LOCALES)
+      ? rawValues.preferredLocale
+      : INITIAL_DRAFT_VALUES.preferredLocale,
+    enterpriseName: sanitizeString(rawValues.enterpriseName, INITIAL_DRAFT_VALUES.enterpriseName),
+    enterpriseCategory: isOneOf(rawValues.enterpriseCategory, ENTERPRISE_CATEGORIES)
+      ? rawValues.enterpriseCategory
+      : INITIAL_DRAFT_VALUES.enterpriseCategory,
+    province: isOneOf(rawValues.province, RWANDA_PROVINCES)
+      ? rawValues.province
+      : INITIAL_DRAFT_VALUES.province,
+    district: sanitizeString(rawValues.district, INITIAL_DRAFT_VALUES.district, 60),
+    sector: sanitizeString(rawValues.sector, INITIAL_DRAFT_VALUES.sector, 60),
+    monthlyTurnoverRwf: sanitizeString(
+      rawValues.monthlyTurnoverRwf,
+      INITIAL_DRAFT_VALUES.monthlyTurnoverRwf,
+      16
+    ),
+    rraTin: sanitizeString(rawValues.rraTin, INITIAL_DRAFT_VALUES.rraTin, 9),
+    settlementRail: isOneOf(rawValues.settlementRail, SETTLEMENT_RAILS)
+      ? rawValues.settlementRail
+      : INITIAL_DRAFT_VALUES.settlementRail,
+    settlementAccount: sanitizeString(
+      rawValues.settlementAccount,
+      INITIAL_DRAFT_VALUES.settlementAccount,
