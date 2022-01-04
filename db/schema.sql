@@ -9,3 +9,15 @@ CREATE TABLE IF NOT EXISTS onboarding_submissions (
     phone_e164               TEXT NOT NULL CHECK (phone_e164 ~ '^\+2507[2389][0-9]{7}$'),
     preferred_locale         TEXT NOT NULL CHECK (preferred_locale IN ('en', 'rw', 'fr')),
     enterprise_name          TEXT NOT NULL CHECK (char_length(enterprise_name) BETWEEN 2 AND 120),
+    enterprise_category      TEXT NOT NULL CHECK (enterprise_category IN ('INDIVIDUAL_MERCHANT', 'IKIMINA_COOPERATIVE', 'AGRIBUSINESS_SME')),
+    province                 TEXT NOT NULL,
+    district                 TEXT NOT NULL,
+    sector                   TEXT NOT NULL,
+    monthly_turnover_rwf     BIGINT NOT NULL CHECK (monthly_turnover_rwf >= 0 AND monthly_turnover_rwf <= 5000000000),
+    rra_tin                  CHAR(9) NOT NULL CHECK (rra_tin ~ '^1[0-9]{8}$'),
+    settlement_rail          TEXT NOT NULL CHECK (settlement_rail IN ('MTN_MOMO', 'AIRTEL_MONEY', 'BK_RWANDA', 'EQUITY_RWANDA')),
+    settlement_account       TEXT NOT NULL CHECK (char_length(settlement_account) BETWEEN 8 AND 34),
+    supersedes_submission_id TEXT REFERENCES onboarding_submissions(submission_id),
+    correlation_id           TEXT NOT NULL,
+    submitted_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
