@@ -51,3 +51,57 @@ function sanitizeString(raw: unknown, fallback: string, maxLen = 160): string {
 function isOneOf<T extends string>(val: unknown, allowed: readonly T[]): val is T {
   return typeof val === 'string' && (allowed as readonly string[]).includes(val);
 }
+
+export function createFreshEnvelope(): PersistedDraftEnvelope {
+  return {
+    schemaVersion: DRAFT_SCHEMA_VERSION,
+    currentStep: 0,
+    idempotencyKey: `fg-idem-${createUuidV4()}`,
+    updatedAt: new Date().toISOString(),
+    values: { ...INITIAL_DRAFT_VALUES },
+  };
+}
+
+export function loadDraft(storage: StorageLike | null | undefined): LoadedDraftResult {
+  const fresh = createFreshEnvelope();
+  if (!storage) {
+    return { envelope: fresh, recoveredFromCorruption: false, hadSavedDraft: false };
+  }
+
+  let rawText: string | null = null;
+  try {
+    rawText = storage.getItem(DRAFT_STORAGE_KEY);
+  } catch {
+    return { envelope: fresh, recoveredFromCorruption: false, hadSavedDraft: false };
+  }
+
+  if (!rawText) {
+    return { envelope: fresh, recoveredFromCorruption: false, hadSavedDraft: false };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    try {
+      storage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage quota / security errors during quarantine
+    }
+    return { envelope: fresh, recoveredFromCorruption: true, hadSavedDraft: true };
+  }
+
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed) || hasDangerousKeys(parsed)) {
+    try {
+      storage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    return { envelope: fresh, recoveredFromCorruption: true, hadSavedDraft: true };
+  }
+
+  const record = parsed as Record<string, unknown>;
+  let recovered = false;
+
+  if (record.schemaVersion !== DRAFT_SCHEMA_VERSION) {
+    recovered = true;
