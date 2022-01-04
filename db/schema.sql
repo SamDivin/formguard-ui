@@ -21,3 +21,15 @@ CREATE TABLE IF NOT EXISTS onboarding_submissions (
     correlation_id           TEXT NOT NULL,
     submitted_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_onboarding_national_id ON onboarding_submissions(national_id);
+CREATE INDEX IF NOT EXISTS idx_onboarding_rra_tin ON onboarding_submissions(rra_tin);
+
+-- Append-Only Enforcement: Confirmed onboarding records are never updated or deleted.
+CREATE OR REPLACE FUNCTION prevent_onboarding_submission_mutation()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'Append-only violation: onboarding_submissions rows cannot be updated or deleted (submission_id=%). Post a superseding submission instead.', OLD.submission_id;
+END;
+$$ LANGUAGE plpgsql;
+
