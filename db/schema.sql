@@ -33,3 +33,15 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trg_onboarding_append_only ON onboarding_submissions;
+CREATE TRIGGER trg_onboarding_append_only
+BEFORE UPDATE OR DELETE ON onboarding_submissions
+FOR EACH ROW EXECUTE FUNCTION prevent_onboarding_submission_mutation();
+
+CREATE TABLE IF NOT EXISTS idempotency_receipts (
+    idempotency_key TEXT PRIMARY KEY CHECK (char_length(idempotency_key) BETWEEN 16 AND 128),
+    request_sha256  CHAR(64) NOT NULL,
+    status_code     INTEGER NOT NULL,
+    response_json   JSONB NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
