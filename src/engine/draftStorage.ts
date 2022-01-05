@@ -158,3 +158,57 @@ export function loadDraft(storage: StorageLike | null | undefined): LoadedDraftR
     settlementAccount: sanitizeString(
       rawValues.settlementAccount,
       INITIAL_DRAFT_VALUES.settlementAccount,
+      34
+    ),
+    confirmAccuracy: typeof rawValues.confirmAccuracy === 'boolean' ? rawValues.confirmAccuracy : false,
+    consentAuditLedger:
+      typeof rawValues.consentAuditLedger === 'boolean' ? rawValues.consentAuditLedger : false,
+  };
+
+  const envelope: PersistedDraftEnvelope = {
+    schemaVersion: DRAFT_SCHEMA_VERSION,
+    currentStep,
+    idempotencyKey,
+    updatedAt:
+      typeof record.updatedAt === 'string' && !Number.isNaN(Date.parse(record.updatedAt))
+        ? record.updatedAt
+        : fresh.updatedAt,
+    values: salvagedValues,
+  };
+
+  if (recovered) {
+    saveDraft(storage, envelope);
+  }
+
+  return { envelope, recoveredFromCorruption: recovered, hadSavedDraft: true };
+}
+
+export function saveDraft(
+  storage: StorageLike | null | undefined,
+  envelope: PersistedDraftEnvelope
+): boolean {
+  if (!storage) return false;
+  try {
+    const next: PersistedDraftEnvelope = {
+      ...envelope,
+      schemaVersion: DRAFT_SCHEMA_VERSION,
+      currentStep: Math.max(0, Math.min(3, envelope.currentStep)),
+      updatedAt: new Date().toISOString(),
+    };
+    storage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearDraft(storage: StorageLike | null | undefined): PersistedDraftEnvelope {
+  if (storage) {
+    try {
+      storage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+  return createFreshEnvelope();
+}
