@@ -75,3 +75,80 @@ export const ApplicantStepSchema = z
     }),
   })
   .strict();
+
+export const EnterpriseStepSchema = z
+  .object({
+    enterpriseName: z
+      .string()
+      .trim()
+      .min(2, 'ERR_ENTERPRISE_SHORT')
+      .max(120, 'ERR_ENTERPRISE_LONG')
+      .regex(SAFE_TEXT_REGEX, 'ERR_UNSAFE_CHARS'),
+    enterpriseCategory: z.enum(ENTERPRISE_CATEGORIES, {
+      errorMap: () => ({ message: 'ERR_INVALID_CATEGORY' }),
+    }),
+    province: z.enum(RWANDA_PROVINCES, {
+      errorMap: () => ({ message: 'ERR_INVALID_PROVINCE' }),
+    }),
+    district: z
+      .string()
+      .trim()
+      .min(2, 'ERR_DISTRICT_REQUIRED')
+      .max(60, 'ERR_DISTRICT_REQUIRED')
+      .regex(SAFE_TEXT_REGEX, 'ERR_UNSAFE_CHARS'),
+    sector: z
+      .string()
+      .trim()
+      .min(2, 'ERR_SECTOR_REQUIRED')
+      .max(60, 'ERR_SECTOR_REQUIRED')
+      .regex(SAFE_TEXT_REGEX, 'ERR_UNSAFE_CHARS'),
+    monthlyTurnoverRwf: z
+      .number({ invalid_type_error: 'ERR_TURNOVER_INT' })
+      .int('ERR_TURNOVER_INT')
+      .min(0, 'ERR_TURNOVER_RANGE')
+      .max(5_000_000_000, 'ERR_TURNOVER_RANGE'),
+  })
+  .strict();
+
+export const SettlementBaseSchema = z
+  .object({
+    rraTin: z
+      .string()
+      .trim()
+      .regex(/^1[0-9]{8}$/, 'ERR_INVALID_TIN'),
+    settlementRail: z.enum(SETTLEMENT_RAILS, {
+      errorMap: () => ({ message: 'ERR_INVALID_RAIL' }),
+    }),
+    settlementAccount: z
+      .string()
+      .trim()
+      .min(8, 'ERR_INVALID_SETTLEMENT_ACCT')
+      .max(34, 'ERR_INVALID_SETTLEMENT_ACCT')
+      .regex(/^[+0-9A-Z-]+$/, 'ERR_INVALID_SETTLEMENT_ACCT'),
+  })
+  .strict();
+
+export const SettlementStepSchema = SettlementBaseSchema.superRefine((val, ctx) => {
+  if (val.settlementRail === 'MTN_MOMO' || val.settlementRail === 'AIRTEL_MONEY') {
+    const expectedPrefix =
+      val.settlementRail === 'MTN_MOMO' ? /^\+2507[89][0-9]{7}$/ : /^\+2507[23][0-9]{7}$/;
+    if (!expectedPrefix.test(val.settlementAccount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['settlementAccount'],
+        message: 'ERR_MOMO_RAIL_MISMATCH',
+      });
+    }
+  } else {
+    if (!/^[0-9-]{10,24}$/.test(val.settlementAccount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['settlementAccount'],
+        message: 'ERR_BANK_ACCT_FORMAT',
+      });
+    }
+  }
+});
+
+export const AttestationStepSchema = z
+  .object({
