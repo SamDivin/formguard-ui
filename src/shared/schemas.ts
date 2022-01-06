@@ -152,3 +152,80 @@ export const SettlementStepSchema = SettlementBaseSchema.superRefine((val, ctx) 
 
 export const AttestationStepSchema = z
   .object({
+    confirmAccuracy: z.literal(true, {
+      errorMap: () => ({ message: 'ERR_ATTEST_ACCURACY' }),
+    }),
+    consentAuditLedger: z.literal(true, {
+      errorMap: () => ({ message: 'ERR_ATTEST_LEDGER' }),
+    }),
+    supersedesSubmissionId: z
+      .string()
+      .trim()
+      .regex(/^sub_[a-zA-Z0-9_-]{8,40}$/, 'ERR_INVALID_SUPERSEDES_ID')
+      .optional(),
+  })
+  .strict();
+
+export const FullOnboardingSchema = ApplicantStepSchema.merge(EnterpriseStepSchema)
+  .merge(SettlementBaseSchema)
+  .merge(AttestationStepSchema)
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.settlementRail === 'MTN_MOMO' || val.settlementRail === 'AIRTEL_MONEY') {
+      const expectedPrefix =
+        val.settlementRail === 'MTN_MOMO' ? /^\+2507[89][0-9]{7}$/ : /^\+2507[23][0-9]{7}$/;
+      if (!expectedPrefix.test(val.settlementAccount)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['settlementAccount'],
+          message: 'ERR_MOMO_RAIL_MISMATCH',
+        });
+      }
+    } else if (!/^[0-9-]{10,24}$/.test(val.settlementAccount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['settlementAccount'],
+        message: 'ERR_BANK_ACCT_FORMAT',
+      });
+    }
+  });
+
+export type ApplicantStepInput = z.infer<typeof ApplicantStepSchema>;
+export type EnterpriseStepInput = z.infer<typeof EnterpriseStepSchema>;
+export type SettlementStepInput = z.infer<typeof SettlementStepSchema>;
+export type AttestationStepInput = z.infer<typeof AttestationStepSchema>;
+export type FullOnboardingInput = z.infer<typeof FullOnboardingSchema>;
+
+export type OnboardingDraftValues = {
+  applicantFullName: string;
+  nationalId: string;
+  phoneE164: string;
+  preferredLocale: SupportedLocale;
+  enterpriseName: string;
+  enterpriseCategory: EnterpriseCategory;
+  province: RwandaProvince;
+  district: string;
+  sector: string;
+  monthlyTurnoverRwf: string;
+  rraTin: string;
+  settlementRail: SettlementRail;
+  settlementAccount: string;
+  confirmAccuracy: boolean;
+  consentAuditLedger: boolean;
+};
+
+export const INITIAL_DRAFT_VALUES: OnboardingDraftValues = {
+  applicantFullName: '',
+  nationalId: '',
+  phoneE164: '+25078',
+  preferredLocale: 'en',
+  enterpriseName: '',
+  enterpriseCategory: 'INDIVIDUAL_MERCHANT',
+  province: 'Kigali City',
+  district: 'Gasabo',
+  sector: 'Remera',
+  monthlyTurnoverRwf: '450000',
+  rraTin: '',
+  settlementRail: 'MTN_MOMO',
+  settlementAccount: '+25078',
+  confirmAccuracy: false,
