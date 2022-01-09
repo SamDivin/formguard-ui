@@ -113,3 +113,60 @@ export function createApp(options: AppOptions = {}): {
           throw err;
         }
       },
+    })
+  );
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ status: 'ok', service: 'formguard-ui', month: '2022-01' });
+  });
+
+  app.get('/api/submissions', (_req: Request, res: Response) => {
+    res.json({ items: store.listRecent(25) });
+  });
+
+  app.post('/api/submissions', (req: Request, res: Response) => {
+    const correlationId = (req as Request & { correlationId: string }).correlationId;
+    const idempotencyKey = req.header('Idempotency-Key')?.trim() ?? '';
+
+    if (!/^[a-zA-Z0-9_-]{16,128}$/.test(idempotencyKey)) {
+      res.status(400).json({
+        error: 'MISSING_OR_INVALID_IDEMPOTENCY_KEY',
+        message:
+          'Every registration submission requires a valid Idempotency-Key header (16–128 characters).',
+        correlationId,
+      });
+      return;
+    }
+
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body) || hasDangerousKeys(req.body)) {
+      res.status(400).json({
+        error: 'INVALID_PAYLOAD',
+        message: 'Request body must be a clean JSON object.',
+        correlationId,
+      });
+      return;
+    }
+
+    const parsed = FullOnboardingSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path.length > 0 ? issue.path.join('.') : 'payload';
+        if (!fieldErrors[key]) {
+          fieldErrors[key] = issue.message;
+        }
+      }
+      res.status(400).json({
+        error: 'VALIDATION_FAILED',
+        message: 'One or more onboarding fields failed server verification.',
+        fieldErrors,
+        correlationId,
+      });
+      return;
+    }
+
+    try {
+      const receipt = store.append({
+        idempotencyKey,
+        input: parsed.data,
+        correlationId,
