@@ -170,3 +170,61 @@ export function createApp(options: AppOptions = {}): {
         idempotencyKey,
         input: parsed.data,
         correlationId,
+      });
+      res.status(receipt.replayed ? 200 : 201).json({ receipt });
+    } catch (err) {
+      if (err instanceof IdempotencyConflictError) {
+        res.status(err.statusCode).json({
+          error: err.code,
+          message: err.message,
+          correlationId,
+        });
+        return;
+      }
+      if (err instanceof Error && err.message === 'ERR_SUPERSEDES_NOT_FOUND') {
+        res.status(404).json({
+          error: 'SUPERSEDED_RECORD_NOT_FOUND',
+          message: 'Referenced prior submission ID does not exist.',
+          correlationId,
+        });
+        return;
+      }
+      res.status(500).json({
+        error: 'INTERNAL_ERROR',
+        message: 'Unable to record submission at this time. Safe to retry with the same Idempotency-Key.',
+        correlationId,
+      });
+    }
+  });
+
+  const publicDir = path.resolve(__dirname, '../../public');
+  app.use(express.static(publicDir));
+
+  // Payload size / syntax / dangerous key error handler without leaking stack traces
+  app.use((err: Error & { status?: number; type?: string }, req: Request, res: Response, _next: NextFunction) => {
+    const correlationId = (req as Request & { correlationId?: string }).correlationId ?? 'corr_unknown';
+    if (err.type === 'entity.too.large' || err.status === 413) {
+      res.status(413).json({
+        error: 'PAYLOAD_TOO_LARGE',
+        message: 'Submission payload exceeds the 16KB security limit.',
+        correlationId,
+      });
+      return;
+    }
+    if (err.message === 'DANGEROUS_JSON_KEY' || err instanceof SyntaxError || err.status === 400) {
+      res.status(400).json({
+        error: 'MALFORMED_OR_UNSAFE_JSON',
+        message: 'Request body contains malformed JSON or disallowed prototype properties.',
+        correlationId,
+      });
+      return;
+    }
+    res.status(500).json({
+      error: 'INTERNAL_SERVER_ERROR',
+      message: 'An unexpected error occurred.',
+      correlationId,
+    });
+  });
+
+  return { app, store };
+}
