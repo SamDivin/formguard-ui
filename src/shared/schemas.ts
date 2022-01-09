@@ -229,3 +229,81 @@ export const INITIAL_DRAFT_VALUES: OnboardingDraftValues = {
   settlementRail: 'MTN_MOMO',
   settlementAccount: '+25078',
   confirmAccuracy: false,
+  consentAuditLedger: false,
+};
+
+export interface SubmissionReceipt {
+  submissionId: string;
+  referenceCode: string;
+  applicantFullName: string;
+  enterpriseName: string;
+  enterpriseCategory: EnterpriseCategory;
+  province: RwandaProvince;
+  district: string;
+  sector: string;
+  settlementRail: SettlementRail;
+  submittedAt: string;
+  correlationId: string;
+  replayed: boolean;
+  supersedesSubmissionId?: string;
+}
+
+export const STEP_FIELD_ORDER: readonly (readonly (keyof OnboardingDraftValues)[])[] = [
+  ['applicantFullName', 'nationalId', 'phoneE164', 'preferredLocale'],
+  ['enterpriseName', 'enterpriseCategory', 'province', 'district', 'sector', 'monthlyTurnoverRwf'],
+  ['rraTin', 'settlementRail', 'settlementAccount'],
+  ['confirmAccuracy', 'consentAuditLedger'],
+];
+
+export function validateWizardStep(
+  stepIndex: number,
+  values: OnboardingDraftValues
+): { valid: true } | { valid: false; fieldErrors: Record<string, string> } {
+  const fieldErrors: Record<string, string> = {};
+
+  let result: z.SafeParseReturnType<unknown, unknown>;
+  if (stepIndex === 0) {
+    result = ApplicantStepSchema.safeParse({
+      applicantFullName: values.applicantFullName,
+      nationalId: values.nationalId,
+      phoneE164: values.phoneE164,
+      preferredLocale: values.preferredLocale,
+    });
+  } else if (stepIndex === 1) {
+    const parsedTurnover =
+      values.monthlyTurnoverRwf.trim() === '' || !/^-?\d+$/.test(values.monthlyTurnoverRwf.trim())
+        ? Number.NaN
+        : Number(values.monthlyTurnoverRwf.trim());
+    result = EnterpriseStepSchema.safeParse({
+      enterpriseName: values.enterpriseName,
+      enterpriseCategory: values.enterpriseCategory,
+      province: values.province,
+      district: values.district,
+      sector: values.sector,
+      monthlyTurnoverRwf: parsedTurnover,
+    });
+  } else if (stepIndex === 2) {
+    result = SettlementStepSchema.safeParse({
+      rraTin: values.rraTin,
+      settlementRail: values.settlementRail,
+      settlementAccount: values.settlementAccount,
+    });
+  } else {
+    result = AttestationStepSchema.safeParse({
+      confirmAccuracy: values.confirmAccuracy,
+      consentAuditLedger: values.consentAuditLedger,
+    });
+  }
+
+  if (result.success) {
+    return { valid: true };
+  }
+
+  for (const issue of result.error.issues) {
+    const fieldName = String(issue.path[0] ?? 'form');
+    if (!fieldErrors[fieldName]) {
+      fieldErrors[fieldName] = issue.message;
+    }
+  }
+  return { valid: false, fieldErrors };
+}
