@@ -86,3 +86,47 @@ export class AppendOnlyOnboardingStore {
     if (input.supersedesSubmissionId && !this.byId.has(input.supersedesSubmissionId)) {
       throw new Error('ERR_SUPERSEDES_NOT_FOUND');
     }
+
+    this.sequence += 1;
+    const submissionId = `sub_${crypto.randomBytes(8).toString('hex')}`;
+    const referenceCode = `FG-2022-${String(this.sequence).padStart(6, '0')}`;
+    const submittedAt = new Date().toISOString();
+
+    const frozenPayload = Object.freeze({ ...input });
+    const record: StoredOnboardingRecord = Object.freeze({
+      submissionId,
+      referenceCode,
+      payload: frozenPayload,
+      submittedAt,
+      correlationId,
+    });
+
+    this.records.push(record);
+    this.byId.set(submissionId, record);
+
+    const receipt: SubmissionReceipt = Object.freeze({
+      submissionId,
+      referenceCode,
+      applicantFullName: input.applicantFullName,
+      enterpriseName: input.enterpriseName,
+      enterpriseCategory: input.enterpriseCategory,
+      province: input.province,
+      district: input.district,
+      sector: input.sector,
+      settlementRail: input.settlementRail,
+      submittedAt,
+      correlationId,
+      replayed: false,
+      ...(input.supersedesSubmissionId
+        ? { supersedesSubmissionId: input.supersedesSubmissionId }
+        : {}),
+    });
+
+    this.receipts.set(
+      idempotencyKey,
+      Object.freeze({
+        idempotencyKey,
+        requestSha256,
+        receipt,
+      })
+    );
