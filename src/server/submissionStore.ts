@@ -130,3 +130,48 @@ export class AppendOnlyOnboardingStore {
         receipt,
       })
     );
+
+    return receipt;
+  }
+
+  public listRecent(limit = 20): readonly SubmissionReceipt[] {
+    return this.records
+      .slice(-limit)
+      .reverse()
+      .map((rec) =>
+        Object.freeze({
+          submissionId: rec.submissionId,
+          referenceCode: rec.referenceCode,
+          applicantFullName: rec.payload.applicantFullName,
+          enterpriseName: rec.payload.enterpriseName,
+          enterpriseCategory: rec.payload.enterpriseCategory,
+          province: rec.payload.province,
+          district: rec.payload.district,
+          sector: rec.payload.sector,
+          settlementRail: rec.payload.settlementRail,
+          submittedAt: rec.submittedAt,
+          correlationId: rec.correlationId,
+          replayed: false,
+          ...(rec.payload.supersedesSubmissionId
+            ? { supersedesSubmissionId: rec.payload.supersedesSubmissionId }
+            : {}),
+        })
+      );
+  }
+
+  public getRawRecord(submissionId: string): StoredOnboardingRecord | undefined {
+    return this.byId.get(submissionId);
+  }
+
+  public updateRecord(_submissionId: string, _patch: unknown): never {
+    throw new AppendOnlyViolationError(
+      'Append-only violation: confirmed onboarding submissions cannot be updated. Post a superseding submission instead.'
+    );
+  }
+
+  public deleteRecord(_submissionId: string): never {
+    throw new AppendOnlyViolationError(
+      'Append-only violation: confirmed onboarding submissions cannot be deleted.'
+    );
+  }
+}
