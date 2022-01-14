@@ -202,3 +202,105 @@ body {
 button.fg-step-pill { cursor: pointer; }
 .fg-step-pill.current {
   border-color: var(--emerald-trust);
+  background: rgba(204, 251, 241, 0.45);
+}
+.fg-step-pill.done {
+  border-color: rgba(13, 148, 136, 0.4);
+  background: #f0fdfa;
+}
+.fg-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--subtle);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fg-step-pill.current .fg-step-num, .fg-step-pill.done .fg-step-num {
+  background: var(--primary);
+  color: #fff;
+}
+.fg-step-meta { display: flex; flex-direction: column; min-width: 0; }
+.fg-step-kicker { font-size: 0.65rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fg-step-pill.current .fg-step-kicker { color: var(--primary); }
+.fg-step-name { font-size: 0.78rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Active Form Card */
+.fg-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+@media (min-width: 640px) { .fg-card { padding: 1.5rem; } }
+
+.fg-fieldset { border: none; margin: 0; padding: 0; }
+.fg-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+}
+.fg-step-heading { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.015em; }
+.fg-card-sub { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
+
+.fg-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .fg-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fg-span-2 { grid-column: span 2; }
+}
+
+.fg-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.fg-field label { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+.fg-field input, .fg-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.fg-mono-input { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.fg-field input[aria-invalid="true"] { border: 2px solid var(--err); background: #fffafa; }
+.fg-hint { font-size: 0.75rem; color: var(--muted); }
+.fg-inline-err { font-size: 0.76rem; font-weight: 700; color: var(--err); }
+
+/* Settlement Rail Cards */
+.fg-rail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+.fg-rail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+}
+.fg-rail-card.selected {
+  border: 2px solid var(--emerald-trust);
+  background: rgba(204, 251, 241, 0.35);
+}
+.fg-rail-card strong { font-size: 0.84rem; }
+.fg-rail-card span { font-size: 0.72rem; color: var(--muted); }
