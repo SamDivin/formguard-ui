@@ -100,3 +100,105 @@ body {
   min-height: 30px;
   padding: 0.2rem 0.6rem;
   border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fg-locale-btn.active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* 12-Col Stitch Main Grid */
+.fg-workspace {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .fg-workspace {
+    padding: 1.75rem 2rem 3.5rem;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+}
+
+.fg-col-main, .fg-col-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+
+/* Banners */
+.fg-banner-warn {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-warn);
+  color: var(--on-amber);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.fg-error-summary {
+  padding: 0.95rem 1.1rem;
+  border-radius: 10px;
+  background: var(--err-bg);
+  border: 1px solid var(--err);
+  color: var(--on-err);
+}
+.fg-err-title { margin: 0 0 0.4rem; font-weight: 800; font-size: 0.88rem; }
+.fg-error-summary ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.fg-err-jump {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--on-err);
+  text-decoration: underline;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* 4-Step Stitch Stepper */
+.fg-stepper-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.fg-stepper-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .fg-stepper-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
+}
+.fg-step-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  text-align: left;
+  cursor: default;
+}
+button.fg-step-pill { cursor: pointer; }
+.fg-step-pill.current {
+  border-color: var(--emerald-trust);
