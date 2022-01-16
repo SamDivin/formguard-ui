@@ -10,3 +10,4 @@
 | 47 | 2022-01-13 09:56 | Merge feature branch: add Kinyarwanda (RW), English (EN), and French (FR) copy |
 | 54 | 2022-01-14 19:50 | Merge feature branch: document trust boundaries and payload caps |
 | 61 | 2022-01-16 10:32 | Merge feature branch: optimize hot-path memory layout and batch throughput |
+| 68 | 2022-01-16 20:16 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
