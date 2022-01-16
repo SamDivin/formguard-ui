@@ -202,3 +202,207 @@ export function App(): React.ReactElement {
       settlementRail: values.settlementRail,
       settlementAccount: values.settlementAccount.trim(),
       confirmAccuracy: values.confirmAccuracy,
+      consentAuditLedger: values.consentAuditLedger,
+    };
+
+    setIsSubmitting(true);
+    setServerError(null);
+
+    try {
+      const res = await fetch('./api/submissions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = (await res.json()) as {
+        receipt?: SubmissionReceipt;
+        message?: string;
+        fieldErrors?: Record<string, string>;
+        correlationId?: string;
+      };
+
+      if (!res.ok || !data.receipt) {
+        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+        setServerError(
+          `${data.message ?? 'Submission rejected by server.'} ${
+            data.correlationId ? `[Ref: ${data.correlationId}]` : ''
+          }`
+        );
+        requestAnimationFrame(() => errorSummaryRef.current?.focus());
+        return;
+      }
+
+      setReceipt(data.receipt);
+      setLastSubmittedPayload({ idempotencyKey, body });
+      clearDraft(typeof window !== 'undefined' ? window.localStorage : null);
+      void fetchRecentSubmissions();
+    } catch {
+      setServerError(
+        'Network connection interrupted. Your draft and Idempotency-Key are safely preserved—retry when online.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleTestIdempotentRetry(): Promise<void> {
+    if (!lastSubmittedPayload) return;
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('./api/submissions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': lastSubmittedPayload.idempotencyKey,
+        },
+        body: JSON.stringify(lastSubmittedPayload.body),
+      });
+      const data = (await res.json()) as { receipt?: SubmissionReceipt };
+      if (res.ok && data.receipt) {
+        setReceipt(data.receipt);
+        void fetchRecentSubmissions();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const orderedErrors = (STEP_FIELD_ORDER[currentStep] ?? [])
+    .filter((f) => Boolean(fieldErrors[f]))
+    .map((f) => ({
+      field: f,
+      message: dict.errors[fieldErrors[f]!] ?? fieldErrors[f]!,
+    }));
+
+  return (
+    <div className="fg-app">
+      <header className="fg-topbar">
+        <div className="fg-topbar-inner">
+          <div className="fg-brand">
+            <div className="fg-brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div className="fg-brand-row">
+                <span className="fg-brand-title">FormGuard UI</span>
+                <span className="fg-ver-pill">RW-CIVIC · JAN 2022</span>
+              </div>
+              <div className="fg-brand-sub">{dict.appSubtitle}</div>
+            </div>
+          </div>
+
+          <div className="fg-top-controls">
+            <div className="fg-draft-pill" role="status" aria-live="polite">
+              <span>✓ {dict.draftSavedBadge}</span>
+            </div>
+
+            <div className="fg-locale-seg" role="group" aria-label="Language selector">
+              {SUPPORTED_LOCALES.map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  className={`fg-locale-btn ${locale === loc ? 'active' : ''}`}
+                  aria-pressed={locale === loc}
+                  onClick={() => handleLocaleChange(loc)}
+                >
+                  {loc.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="fg-workspace">
+        <section className="fg-col-main" aria-label="Onboarding Application Form">
+          {recoveredBanner && (
+            <div className="fg-banner-warn" role="status" aria-live="polite">
+              <span>⚠️ {dict.draftRecoveredWarning}</span>
+              <button type="button" className="fg-btn-ghost" onClick={() => setRecoveredBanner(false)}>
+                ✕
+              </button>
+            </div>
+          )}
+
+          {(orderedErrors.length > 0 || serverError) && (
+            <div ref={errorSummaryRef} tabIndex={-1} role="alert" className="fg-error-summary">
+              {serverError && <p className="fg-err-title">{serverError}</p>}
+              {orderedErrors.length > 0 && (
+                <>
+                  <p className="fg-err-title">{dict.errorSummaryHeading(orderedErrors.length)}</p>
+                  <ul>
+                    {orderedErrors.map((err) => (
+                      <li key={err.field}>
+                        <button type="button" className="fg-err-jump" onClick={() => focusField(err.field)}>
+                          {err.message}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+
+          <nav aria-label="Onboarding steps" className="fg-stepper-card">
+            <ol className="fg-stepper-grid">
+              {dict.steps.map((label, idx) => {
+                const isCurrent = idx === currentStep;
+                const isDone = idx < currentStep;
+                const cls = `fg-step-pill ${isCurrent ? 'current' : isDone ? 'done' : ''}`;
+                const inner = (
+                  <>
+                    <span className="fg-step-num">{isDone ? '✓' : idx + 1}</span>
+                    <span className="fg-step-meta">
+                      <span className="fg-step-kicker">STEP {idx + 1}</span>
+                      <span className="fg-step-name">{label}</span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={label}>
+                    {isDone ? (
+                      <button type="button" className={cls} onClick={() => jumpToStep(idx)}>
+                        {inner}
+                      </button>
+                    ) : (
+                      <div className={cls} aria-current={isCurrent ? 'step' : undefined}>
+                        {inner}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <article className="fg-card">
+            <form onSubmit={handleNextStep} noValidate>
+              <fieldset className="fg-fieldset">
+                <div className="fg-card-head">
+                  <div>
+                    <h1 ref={stepHeadingRef} tabIndex={-1} className="fg-step-heading">
+                      {dict.stepOf(currentStep + 1, 4)} — {dict.steps[currentStep]}
+                    </h1>
+                    <p className="fg-card-sub">{dict.appTitle}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    <button type="button" className="fg-btn-ghost" onClick={handleLoadDemo}>
+                      {dict.fillDemoBtn}
+                    </button>
+                    <button type="button" className="fg-btn-ghost" onClick={handleClearDraft}>
+                      {dict.clearDraftBtn}
+                    </button>
+                  </div>
+                </div>
+
+                {currentStep === 0 && (
+                  <div className="fg-fields-grid">
+                    <div className="fg-field fg-span-2">
