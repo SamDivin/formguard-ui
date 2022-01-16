@@ -406,3 +406,207 @@ export function App(): React.ReactElement {
                 {currentStep === 0 && (
                   <div className="fg-fields-grid">
                     <div className="fg-field fg-span-2">
+                      <label htmlFor="field-applicantFullName">{dict.fields.applicantFullName} *</label>
+                      <input
+                        id="field-applicantFullName"
+                        type="text"
+                        value={values.applicantFullName}
+                        aria-invalid={Boolean(fieldErrors.applicantFullName)}
+                        onChange={(e) => updateField('applicantFullName', e.target.value)}
+                      />
+                      {fieldErrors.applicantFullName && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.applicantFullName] ?? fieldErrors.applicantFullName}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field fg-span-2">
+                      <label htmlFor="field-nationalId">{dict.fields.nationalId} *</label>
+                      <input
+                        id="field-nationalId"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={16}
+                        className="fg-mono-input"
+                        value={values.nationalId}
+                        aria-invalid={Boolean(fieldErrors.nationalId)}
+                        onChange={(e) => updateField('nationalId', e.target.value.replace(/\s+/g, ''))}
+                      />
+                      <span className="fg-hint">{dict.fields.nationalIdHint}</span>
+                      {fieldErrors.nationalId && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.nationalId] ?? fieldErrors.nationalId}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-phoneE164">{dict.fields.phoneE164} *</label>
+                      <input
+                        id="field-phoneE164"
+                        type="tel"
+                        className="fg-mono-input"
+                        value={values.phoneE164}
+                        aria-invalid={Boolean(fieldErrors.phoneE164)}
+                        onChange={(e) => updateField('phoneE164', e.target.value.replace(/\s+/g, ''))}
+                      />
+                      <span className="fg-hint">{dict.fields.phoneHint}</span>
+                      {fieldErrors.phoneE164 && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.phoneE164] ?? fieldErrors.phoneE164}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-preferredLocale">{dict.fields.preferredLocale}</label>
+                      <select
+                        id="field-preferredLocale"
+                        value={values.preferredLocale}
+                        onChange={(e) => handleLocaleChange(e.target.value as SupportedLocale)}
+                      >
+                        <option value="en">English (EN)</option>
+                        <option value="rw">Ikinyarwanda (RW)</option>
+                        <option value="fr">Français (FR)</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 1 && (
+                  <div className="fg-fields-grid">
+                    <div className="fg-field fg-span-2">
+                      <label htmlFor="field-enterpriseName">{dict.fields.enterpriseName} *</label>
+                      <input
+                        id="field-enterpriseName"
+                        type="text"
+                        value={values.enterpriseName}
+                        aria-invalid={Boolean(fieldErrors.enterpriseName)}
+                        onChange={(e) => updateField('enterpriseName', e.target.value)}
+                      />
+                      {fieldErrors.enterpriseName && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.enterpriseName] ?? fieldErrors.enterpriseName}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-enterpriseCategory">{dict.fields.enterpriseCategory} *</label>
+                      <select
+                        id="field-enterpriseCategory"
+                        value={values.enterpriseCategory}
+                        onChange={(e) =>
+                          updateField('enterpriseCategory', e.target.value as EnterpriseCategory)
+                        }
+                      >
+                        {ENTERPRISE_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {dict.categories[cat]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-province">{dict.fields.province} *</label>
+                      <select
+                        id="field-province"
+                        value={values.province}
+                        onChange={(e) => updateField('province', e.target.value as RwandaProvince)}
+                      >
+                        {RWANDA_PROVINCES.map((prov) => (
+                          <option key={prov} value={prov}>
+                            {prov}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-district">{dict.fields.district} *</label>
+                      <input
+                        id="field-district"
+                        type="text"
+                        value={values.district}
+                        aria-invalid={Boolean(fieldErrors.district)}
+                        onChange={(e) => updateField('district', e.target.value)}
+                      />
+                      {fieldErrors.district && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.district] ?? fieldErrors.district}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-sector">{dict.fields.sector} *</label>
+                      <input
+                        id="field-sector"
+                        type="text"
+                        value={values.sector}
+                        aria-invalid={Boolean(fieldErrors.sector)}
+                        onChange={(e) => updateField('sector', e.target.value)}
+                      />
+                      {fieldErrors.sector && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.sector] ?? fieldErrors.sector}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field fg-span-2">
+                      <label htmlFor="field-monthlyTurnoverRwf">{dict.fields.monthlyTurnoverRwf} *</label>
+                      <input
+                        id="field-monthlyTurnoverRwf"
+                        type="text"
+                        inputMode="numeric"
+                        className="fg-mono-input"
+                        value={values.monthlyTurnoverRwf}
+                        aria-invalid={Boolean(fieldErrors.monthlyTurnoverRwf)}
+                        onChange={(e) =>
+                          updateField('monthlyTurnoverRwf', e.target.value.replace(/[^\d-]/g, ''))
+                        }
+                      />
+                      <span className="fg-hint">{dict.fields.turnoverHint}</span>
+                      {fieldErrors.monthlyTurnoverRwf && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.monthlyTurnoverRwf] ?? fieldErrors.monthlyTurnoverRwf}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 2 && (
+                  <div className="fg-fields-grid">
+                    <div className="fg-field fg-span-2">
+                      <label>{dict.fields.settlementRail} *</label>
+                      <div className="fg-rail-grid" role="radiogroup" aria-label={dict.fields.settlementRail}>
+                        {SETTLEMENT_RAILS.map((rail) => (
+                          <label
+                            key={rail}
+                            className={`fg-rail-card ${values.settlementRail === rail ? 'selected' : ''}`}
+                          >
+                            <input
+                              type="radio"
+                              name="settlementRail"
+                              value={rail}
+                              checked={values.settlementRail === rail}
+                              onChange={() => updateField('settlementRail', rail)}
+                            />
+                            <strong>{dict.rails[rail]}</strong>
+                            <span>{rail}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-rraTin">{dict.fields.rraTin} *</label>
+                      <input
+                        id="field-rraTin"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={9}
