@@ -610,3 +610,208 @@ export function App(): React.ReactElement {
                         type="text"
                         inputMode="numeric"
                         maxLength={9}
+                        className="fg-mono-input"
+                        value={values.rraTin}
+                        aria-invalid={Boolean(fieldErrors.rraTin)}
+                        onChange={(e) => updateField('rraTin', e.target.value.replace(/\s+/g, ''))}
+                      />
+                      <span className="fg-hint">{dict.fields.tinHint}</span>
+                      {fieldErrors.rraTin && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.rraTin] ?? fieldErrors.rraTin}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="fg-field">
+                      <label htmlFor="field-settlementAccount">{dict.fields.settlementAccount} *</label>
+                      <input
+                        id="field-settlementAccount"
+                        type="text"
+                        className="fg-mono-input"
+                        value={values.settlementAccount}
+                        aria-invalid={Boolean(fieldErrors.settlementAccount)}
+                        onChange={(e) =>
+                          updateField('settlementAccount', e.target.value.replace(/\s+/g, ''))
+                        }
+                      />
+                      <span className="fg-hint">
+                        {values.settlementRail === 'MTN_MOMO' || values.settlementRail === 'AIRTEL_MONEY'
+                          ? dict.fields.settlementHintMomo
+                          : dict.fields.settlementHintBank}
+                      </span>
+                      {fieldErrors.settlementAccount && (
+                        <span className="fg-inline-err">
+                          {dict.errors[fieldErrors.settlementAccount] ?? fieldErrors.settlementAccount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 3 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                    <table className="fg-review-table">
+                      <tbody>
+                        <tr>
+                          <th scope="row">{dict.fields.applicantFullName}</th>
+                          <td>{values.applicantFullName}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">NIDA / Phone</th>
+                          <td className="fg-mono-input">
+                            {values.nationalId} · {values.phoneE164}
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{dict.fields.enterpriseName}</th>
+                          <td>
+                            {values.enterpriseName} ({dict.categories[values.enterpriseCategory]})
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{dict.fields.province}</th>
+                          <td>
+                            {values.province} · {values.district} · {values.sector}
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{dict.fields.settlementRail}</th>
+                          <td className="fg-mono-input">
+                            TIN {values.rraTin} · {dict.rails[values.settlementRail]} ({values.settlementAccount})
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{dict.fields.monthlyTurnoverRwf}</th>
+                          <td className="fg-mono-input">
+                            {Number(values.monthlyTurnoverRwf || '0').toLocaleString()} RWF
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                    <label className="fg-checkbox" htmlFor="field-confirmAccuracy">
+                      <input
+                        id="field-confirmAccuracy"
+                        type="checkbox"
+                        checked={values.confirmAccuracy}
+                        onChange={(e) => updateField('confirmAccuracy', e.target.checked)}
+                      />
+                      <span>{dict.fields.confirmAccuracy}</span>
+                    </label>
+                    {fieldErrors.confirmAccuracy && (
+                      <span className="fg-inline-err">{dict.errors[fieldErrors.confirmAccuracy]}</span>
+                    )}
+
+                    <label className="fg-checkbox" htmlFor="field-consentAuditLedger">
+                      <input
+                        id="field-consentAuditLedger"
+                        type="checkbox"
+                        checked={values.consentAuditLedger}
+                        onChange={(e) => updateField('consentAuditLedger', e.target.checked)}
+                      />
+                      <span>{dict.fields.consentAuditLedger}</span>
+                    </label>
+                    {fieldErrors.consentAuditLedger && (
+                      <span className="fg-inline-err">{dict.errors[fieldErrors.consentAuditLedger]}</span>
+                    )}
+                  </div>
+                )}
+              </fieldset>
+
+              <div className="fg-actions">
+                {currentStep > 0 && (
+                  <button type="button" className="fg-btn-secondary" onClick={handleBackStep}>
+                    ← {dict.buttons.back}
+                  </button>
+                )}
+                <button type="submit" className="fg-btn-primary" disabled={isSubmitting}>
+                  {currentStep < 3
+                    ? `${dict.buttons.next} →`
+                    : isSubmitting
+                    ? dict.buttons.submitting
+                    : dict.buttons.submit}
+                </button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <aside className="fg-col-side">
+          <section className={`fg-card ${receipt ? 'fg-receipt-box' : ''}`}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+              <h2 style={{ margin: 0, fontSize: '0.98rem' }}>{dict.receiptHeading}</h2>
+              <span className="fg-receipt-pill">
+                {receipt ? `✓ ${receipt.referenceCode}` : 'SHA-256 IDEMPOTENT'}
+              </span>
+            </div>
+
+            <div className="fg-kv-list">
+              <div className="fg-kv-row">
+                <span>Idempotency-Key</span>
+                <code>{idempotencyKey.slice(0, 20)}…</code>
+              </div>
+              {receipt ? (
+                <>
+                  <div className="fg-kv-row">
+                    <span>Enterprise</span>
+                    <strong>{receipt.enterpriseName}</strong>
+                  </div>
+                  <div className="fg-kv-row">
+                    <span>Submission ID</span>
+                    <code>{receipt.submissionId}</code>
+                  </div>
+                  <div className="fg-kv-row">
+                    <span>Replay State</span>
+                    <strong>{receipt.replayed ? 'Replayed (200 OK)' : 'Created (201)'}</strong>
+                  </div>
+                </>
+              ) : (
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--muted)' }}>
+                  Complete all 4 steps (or click Fill Demo Data) to generate a cryptographically deduplicated onboarding receipt.
+                </p>
+              )}
+            </div>
+
+            {receipt && (
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="fg-btn-secondary"
+                  disabled={isSubmitting}
+                  onClick={() => void handleTestIdempotentRetry()}
+                >
+                  {dict.buttons.retrySameKey}
+                </button>
+                <button type="button" className="fg-btn-ghost" onClick={handleClearDraft}>
+                  {dict.buttons.startNew}
+                </button>
+              </div>
+            )}
+          </section>
+
+          <section className="fg-card" aria-labelledby="ledger-heading">
+            <h2 id="ledger-heading" style={{ margin: '0 0 0.75rem', fontSize: '0.98rem' }}>
+              {dict.recentLedgerHeading}
+            </h2>
+            <div className="fg-ledger-list">
+              {recentLedger.map((item) => (
+                <article key={item.submissionId} className="fg-ledger-row">
+                  <div>
+                    <strong>{item.enterpriseName}</strong>
+                    <div className="fg-ledger-meta">
+                      {item.applicantFullName} · {item.province} · {dict.rails[item.settlementRail]}
+                    </div>
+                  </div>
+                  <div className="fg-ledger-ref">
+                    <code>{item.referenceCode}</code>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+  );
+}
