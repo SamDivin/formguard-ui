@@ -9,3 +9,4 @@
 | 41 | 2022-01-12 10:44 | Merge feature branch: implement deterministic core domain calculation pass |
 | 47 | 2022-01-13 09:56 | Merge feature branch: add Kinyarwanda (RW), English (EN), and French (FR) copy |
 | 54 | 2022-01-14 19:50 | Merge feature branch: document trust boundaries and payload caps |
+| 61 | 2022-01-16 10:32 | Merge feature branch: optimize hot-path memory layout and batch throughput |
