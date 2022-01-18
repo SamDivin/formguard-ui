@@ -72,3 +72,40 @@ describe('FormGuard Adversarial Security & Idempotency Suite', () => {
         ...VALID_SUBMISSION,
         settlementAccount: '+250789999999', // altered payout destination!
       });
+    expect(tampered.status).toBe(422);
+    expect(tampered.body.error).toBe('IDEMPOTENCY_KEY_PAYLOAD_MISMATCH');
+  });
+
+  it('blocks prototype pollution (__proto__ / constructor) and unknown injected fields', async () => {
+    const { app } = createApp({ seedSample: false });
+
+    const protoRes = await request(app)
+      .post('/api/submissions')
+      .set('Content-Type', 'application/json')
+      .set('Idempotency-Key', 'fg-idem-proto-pollution-0001')
+      .send(
+        '{"applicantFullName":"Attacker","__proto__":{"isAdmin":true},"nationalId":"1199580098765432"}'
+      );
+    expect(protoRes.status).toBe(400);
+    expect(({} as Record<string, unknown>).isAdmin).toBeUndefined();
+
+    // Unknown field injection rejected by Zod .strict()
+    const extraFieldRes = await request(app)
+      .post('/api/submissions')
+      .set('Idempotency-Key', 'fg-idem-extra-field-0002')
+      .send({
+        ...VALID_SUBMISSION,
+        role: 'SUPER_ADMIN',
+      });
+    expect(extraFieldRes.status).toBe(400);
+    expect(extraFieldRes.body.error).toBe('VALIDATION_FAILED');
+  });
+
+  it('rejects oversized JSON bombs (>16KB) with HTTP 413 without leaking stack traces', async () => {
+    const { app } = createApp({ seedSample: false });
+    const giantString = 'A'.repeat(24 * 1024);
+
+    const res = await request(app)
+      .post('/api/submissions')
+      .set('Idempotency-Key', 'fg-idem-json-bomb-0003')
+      .send({ ...VALID_SUBMISSION, enterpriseName: giantString });
