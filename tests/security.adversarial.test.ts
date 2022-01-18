@@ -109,3 +109,41 @@ describe('FormGuard Adversarial Security & Idempotency Suite', () => {
       .post('/api/submissions')
       .set('Idempotency-Key', 'fg-idem-json-bomb-0003')
       .send({ ...VALID_SUBMISSION, enterpriseName: giantString });
+
+    expect(res.status).toBe(413);
+    expect(res.body.error).toBe('PAYLOAD_TOO_LARGE');
+    expect(JSON.stringify(res.body)).not.toContain('node_modules');
+  });
+
+  it('enforces per-IP rate limiting with standard Retry-After header', async () => {
+    const { app } = createApp({ seedSample: false, rateLimitMax: 3, rateLimitWindowMs: 60_000 });
+
+    await request(app).get('/api/health');
+    await request(app).get('/api/health');
+    await request(app).get('/api/health');
+    const fourth = await request(app).get('/api/health');
+
+    expect(fourth.status).toBe(429);
+    expect(fourth.body.error).toBe('RATE_LIMITED');
+    expect(Number(fourth.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+  });
+
+  it('enforces append-only immutability on stored onboarding records', () => {
+    const { store } = createApp({ seedSample: false });
+    const receipt = store.append({
+      idempotencyKey: 'fg-idem-immutable-check-01',
+      correlationId: 'corr_test',
+      input: VALID_SUBMISSION as never,
+    });
+
+    expect(() => store.updateRecord(receipt.submissionId, { enterpriseName: 'Tampered' })).toThrow(
+      AppendOnlyViolationError
+    );
+    expect(() => store.deleteRecord(receipt.submissionId)).toThrow(AppendOnlyViolationError);
+
+    const raw = store.getRawRecord(receipt.submissionId);
+    expect(() => {
+      (raw!.payload as Record<string, unknown>).enterpriseName = 'Mutated';
+    }).toThrow(TypeError);
+  });
+});
