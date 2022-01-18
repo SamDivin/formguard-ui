@@ -59,3 +59,34 @@ describe('FormGuard DraftStorageEngine & Wizard Step Invariants', () => {
     storage.setItem(
       DRAFT_STORAGE_KEY,
       JSON.stringify({
+        schemaVersion: 1,
+        currentStep: 99,
+        idempotencyKey: 'short',
+        values: {
+          applicantFullName: 'Uwase<script>alert(1)</script> Marie',
+          preferredLocale: 'rw',
+        },
+      })
+    );
+
+    const loaded = loadDraft(storage);
+    expect(loaded.recoveredFromCorruption).toBe(true);
+    expect(loaded.envelope.currentStep).toBe(3);
+    expect(loaded.envelope.values.applicantFullName).toBe('Uwasescriptalert(1)/script Marie');
+    expect(loaded.envelope.values.preferredLocale).toBe('rw');
+    expect(loaded.envelope.idempotencyKey.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it('validates Rwandan National ID, TIN, and carrier-specific MoMo prefixes per step', () => {
+    const fresh = createFreshEnvelope().values;
+
+    const step0Invalid = validateWizardStep(0, {
+      ...fresh,
+      applicantFullName: 'Al',
+      nationalId: '2199080012345678', // starts with 2 instead of 1
+      phoneE164: '0788123456', // missing +250
+    });
+    expect(step0Invalid.valid).toBe(false);
+    if (!step0Invalid.valid) {
+      expect(step0Invalid.fieldErrors.applicantFullName).toBe('ERR_FULL_NAME_SHORT');
+      expect(step0Invalid.fieldErrors.nationalId).toBe('ERR_INVALID_NID');
