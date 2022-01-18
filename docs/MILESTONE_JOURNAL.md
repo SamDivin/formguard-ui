@@ -11,3 +11,4 @@
 | 54 | 2022-01-14 19:50 | Merge feature branch: document trust boundaries and payload caps |
 | 61 | 2022-01-16 10:32 | Merge feature branch: optimize hot-path memory layout and batch throughput |
 | 68 | 2022-01-16 20:16 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
+| 75 | 2022-01-18 21:38 | Merge feature branch: implement append-only ledger DDL and index constraints |
