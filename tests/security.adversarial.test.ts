@@ -35,3 +35,40 @@ describe('FormGuard Adversarial Security & Idempotency Suite', () => {
     const idemKey = 'fg-idem-test-retry-20220121-0001';
     const first = await request(app)
       .post('/api/submissions')
+      .set('Idempotency-Key', idemKey)
+      .send(VALID_SUBMISSION);
+    expect(first.status).toBe(201);
+    expect(first.body.receipt.replayed).toBe(false);
+
+    // Retry with identical payload & key -> 200 with exact same submissionId & referenceCode
+    const second = await request(app)
+      .post('/api/submissions')
+      .set('Idempotency-Key', idemKey)
+      .send(VALID_SUBMISSION);
+    expect(second.status).toBe(200);
+    expect(second.body.receipt.replayed).toBe(true);
+    expect(second.body.receipt.submissionId).toBe(first.body.receipt.submissionId);
+    expect(second.body.receipt.referenceCode).toBe(first.body.receipt.referenceCode);
+
+    // Verify ledger has exactly 1 entry
+    const listRes = await request(app).get('/api/submissions');
+    expect(listRes.body.items).toHaveLength(1);
+  });
+
+  it('rejects Idempotency-Key reuse when attacker alters settlement account (HTTP 422)', async () => {
+    const { app } = createApp({ seedSample: false });
+    const idemKey = 'fg-idem-hijack-attempt-20220121';
+
+    const initial = await request(app)
+      .post('/api/submissions')
+      .set('Idempotency-Key', idemKey)
+      .send(VALID_SUBMISSION);
+    expect(initial.status).toBe(201);
+
+    const tampered = await request(app)
+      .post('/api/submissions')
+      .set('Idempotency-Key', idemKey)
+      .send({
+        ...VALID_SUBMISSION,
+        settlementAccount: '+250789999999', // altered payout destination!
+      });
