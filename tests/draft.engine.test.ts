@@ -90,3 +90,34 @@ describe('FormGuard DraftStorageEngine & Wizard Step Invariants', () => {
     if (!step0Invalid.valid) {
       expect(step0Invalid.fieldErrors.applicantFullName).toBe('ERR_FULL_NAME_SHORT');
       expect(step0Invalid.fieldErrors.nationalId).toBe('ERR_INVALID_NID');
+      expect(step0Invalid.fieldErrors.phoneE164).toBe('ERR_INVALID_RW_PHONE');
+    }
+
+    // MTN MoMo selected with Airtel +25072 number must fail
+    const step2Mismatch = validateWizardStep(2, {
+      ...fresh,
+      rraTin: '104928371',
+      settlementRail: 'MTN_MOMO',
+      settlementAccount: '+250728123456',
+    });
+    expect(step2Mismatch.valid).toBe(false);
+    if (!step2Mismatch.valid) {
+      expect(step2Mismatch.fieldErrors.settlementAccount).toBe('ERR_MOMO_RAIL_MISMATCH');
+    }
+
+    const cleared = clearDraft(storageStub());
+    expect(cleared.currentStep).toBe(0);
+  });
+
+  it('maintains complete key parity across English, Kinyarwanda, and French dictionaries', () => {
+    const enErrorKeys = Object.keys(DICTIONARIES.en.errors).sort();
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(Object.keys(DICTIONARIES[locale].errors).sort()).toEqual(enErrorKeys);
+      expect(DICTIONARIES[locale].steps).toHaveLength(4);
+    }
+  });
+});
+
+function storageStub(): StorageLike {
+  return new MemoryStorage();
+}
