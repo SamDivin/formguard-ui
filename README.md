@@ -8,3 +8,13 @@
 Citizens, micro-merchants, and cooperative (*ikimina*) founders frequently abandon digital registration forms when cryptic validation errors wipe out their progress, mobile refreshes erase typed data, or intermittent cellular retries create duplicate registrations.
 
 **FormGuard UI** solves this through a 4-step accessible wizard backed by shared strict Zod contracts (16-digit Rwandan National ID, RRA 9-digit TIN, carrier-matched Mobile Money payout validation), corruption-proof local draft persistence, ARIA live error focus recovery, and an idempotent append-only API.
+
+## 2. Architecture & State Flow
+
+| Step | Scope | Enforced Invariants |
+|---|---|---|
+| **1. Identity** | Legal Name, 16-digit NID, E.164 Phone, Locale | NID regex `^1(19\d{2}\|200[0-8])[78]\d{10}$`, `+2507[2389]` mobile check |
+| **2. Enterprise** | Name, Category, Province/District/Sector, Turnover | Whole integer RWF (`0..5,000,000,000`), strict enum check |
+| **3. Tax & Payout** | RRA 9-digit TIN, Rail (`MTN_MOMO`, `AIRTEL_MONEY`, `BK`, `EQUITY`) | Cross-field carrier prefix validation (`+25078/79` vs `+25072/73`) |
+| **4. Commit** | Summary Review, Legal Attestations, `Idempotency-Key` | SHA-256 canonical payload receipt; `422` on key reuse with altered payload |
+
