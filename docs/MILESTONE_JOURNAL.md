@@ -12,3 +12,4 @@
 | 61 | 2022-01-16 10:32 | Merge feature branch: optimize hot-path memory layout and batch throughput |
 | 68 | 2022-01-16 20:16 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
 | 75 | 2022-01-18 21:38 | Merge feature branch: implement append-only ledger DDL and index constraints |
+| 82 | 2022-01-19 20:10 | Merge feature branch: strip unknown payload fields and cap JSON body at 16KB |
