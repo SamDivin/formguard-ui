@@ -18,3 +18,13 @@ Citizens, micro-merchants, and cooperative (*ikimina*) founders frequently aband
 | **3. Tax & Payout** | RRA 9-digit TIN, Rail (`MTN_MOMO`, `AIRTEL_MONEY`, `BK`, `EQUITY`) | Cross-field carrier prefix validation (`+25078/79` vs `+25072/73`) |
 | **4. Commit** | Summary Review, Legal Attestations, `Idempotency-Key` | SHA-256 canonical payload receipt; `422` on key reuse with altered payload |
 
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), and [`db/schema.sql`](db/schema.sql).
+
+## 3. Quick Start & Verification Commands
+
+```bash
+npm install
+npm run build
+npm run typecheck
+npm test          # Runs both draft recovery & adversarial API security suites
+npm start         # Starts server on http://0.0.0.0:4001
