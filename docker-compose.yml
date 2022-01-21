@@ -5,3 +5,6 @@ services:
       - "4001:4001"
     environment:
       - NODE_ENV=production
+      - PORT=4001
+      - HOST=0.0.0.0
+    restart: unless-stopped
