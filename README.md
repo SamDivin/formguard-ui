@@ -28,3 +28,13 @@ npm run build
 npm run typecheck
 npm test          # Runs both draft recovery & adversarial API security suites
 npm start         # Starts server on http://0.0.0.0:4001
+```
+
+### Run Security Attack Suite Explicitly
+```bash
+npx vitest run tests/security.adversarial.test.ts
+```
+
+## 4. Trade-Offs & Known Limitations
+- **Pre-Authentication Onboarding**: Month 01 covers public citizen/merchant registration prior to session issuance. Full HTTP-only cookie sessions, refresh rotation, and RBAC arrive in Month 13 (`RoleGate API`).
+- **Shared Kiosk Storage**: Because drafts persist in browser `localStorage` across refreshes, shared cybercafé/kiosk users should click **Clear Draft** if abandoning an incomplete session.
