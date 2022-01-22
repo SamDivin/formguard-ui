@@ -28,3 +28,18 @@ Citizens, micro-merchants, and cooperative (*ikimina*) founders in Rwanda freque
 └─────────────────────────────────────────────────────┼───────────────────┘
                                                       │ POST /api/submissions
                                                       ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Authoritative Onboarding API (Express + Shared Zod + Security Guards)   │
+│  1. Payload Cap (16KB) & Prototype Pollution Sanitizer                  │
+│  2. Rate Limiter (Per-IP sliding window)                                │
+│  3. Idempotency-Key Lock & SHA-256 Canonical Hash Receipt Verification  │
+│  4. Full 4-Step Server Re-Validation (Zero Trust in Client Steps)       │
+│  5. Append-Only Submission Ledger (Corrections via Superseding Entry)   │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+## 3. Architecture Decision Records (ADRs)
+
+### ADR-001: Shared Strict Zod Schemas Across Client Steps and Server Commit
+- **Context**: Client-side step validation gives fast inline feedback, but attackers or stale tabs can bypass UI checks.
+- **Decision**: Define step schemas (` ApplicantStepSchema`, `EnterpriseStepSchema`, `SettlementStepSchema`, `AttestationStepSchema`) in `src/shared/schemas.ts` using `.strict()` and reuse the exact composed `FullOnboardingSchema` on the server.
