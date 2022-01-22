@@ -15,3 +15,4 @@
 | 82 | 2022-01-19 20:10 | Merge feature branch: strip unknown payload fields and cap JSON body at 16KB |
 | 90 | 2022-01-22 09:09 | Merge feature branch: document trust boundaries and payload caps |
 | 95 | 2022-01-22 10:54 | Merge feature branch: implement deterministic core domain calculation pass |
+| 101 | 2022-01-22 15:08 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
