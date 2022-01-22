@@ -13,3 +13,18 @@ Citizens, micro-merchants, and cooperative (*ikimina*) founders in Rwanda freque
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ Browser Client (360px+ Responsive · EN / RW / FR · Keyboard-First)      │
 │  ┌──────────────────────┐   ┌────────────────────────────────────────┐  │
+│  │ Accessible Stepper   │   │ ARIA Assertive Error Summary + Focus   │  │
+│  │ & Fieldset Wizard    │   │ Recovery Engine                        │  │
+│  └──────────┬───────────┘   └───────────────────┬────────────────────┘  │
+│             ▼                                   ▼                       │
+│  ┌──────────────────────────────────────────────────────────────────┐   │
+│  │ Shared Zod Strict Schemas (NID 16-digit, RRA TIN, RWF Integer)   │   │
+│  └──────────┬───────────────────────────────────┬───────────────────┘   │
+│             ▼                                   ▼                       │
+│  ┌──────────────────────┐            ┌──────────────────────────────┐   │
+│  │ Versioned DraftStore │            │ Idempotent Fetch Client      │   │
+│  │ (Quarantine/Recover) │            │ (Persisted Idempotency-Key)  │   │
+│  └──────────────────────┘            └──────────────┬───────────────┘   │
+└─────────────────────────────────────────────────────┼───────────────────┘
+                                                      │ POST /api/submissions
+                                                      ▼
