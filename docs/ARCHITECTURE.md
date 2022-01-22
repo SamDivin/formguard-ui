@@ -43,3 +43,18 @@ Citizens, micro-merchants, and cooperative (*ikimina*) founders in Rwanda freque
 ### ADR-001: Shared Strict Zod Schemas Across Client Steps and Server Commit
 - **Context**: Client-side step validation gives fast inline feedback, but attackers or stale tabs can bypass UI checks.
 - **Decision**: Define step schemas (` ApplicantStepSchema`, `EnterpriseStepSchema`, `SettlementStepSchema`, `AttestationStepSchema`) in `src/shared/schemas.ts` using `.strict()` and reuse the exact composed `FullOnboardingSchema` on the server.
+- **Consequence**: Unknown fields and tampered values are deterministically rejected both inline and on `POST /api/submissions`.
+
+### ADR-002: Quarantine-Safe Local Draft Persistence
+- **Context**: Naive `JSON.parse(localStorage.getItem(...))` crashes the UI if storage is truncated or manually edited.
+- **Decision**: Wrap draft hydration in a versioned envelope validator (`schemaVersion: 1`) that salvages valid partial fields, clamps `currentStep` to `[0..3]`, strips `__proto__`/`constructor`, and emits a `recoveredFromCorruption` status banner rather than throwing.
+
+### ADR-003: Mandatory Idempotency-Key with Canonical Payload Hash
+- **Context**: Mobile users on intermittent connections tap "Submit" multiple times.
+- **Decision**: Each draft generates and persists a UUID v4 `idempotencyKey`. The server hashes the canonicalized JSON body with SHA-256:
+  - Repeat request with identical key + identical hash returns the original `201` receipt (`replayed: true`).
+  - Repeat request with identical key + different hash returns `422 Unprocessable Entity` (`IDEMPOTENCY_KEY_PAYLOAD_MISMATCH`).
+
+### ADR-004: Append-Only Submission History
+- **Context**: Onboarding records form legal audit evidence for cooperative/merchant registration.
+- **Decision**: Confirmed records are immutable in memory and in `db/schema.sql` via a `BEFORE UPDATE OR DELETE` PostgreSQL trigger. Amendments must post a new submission referencing `supersedes_submission_id`.
