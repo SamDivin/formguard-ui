@@ -29,3 +29,4 @@
 | 112 | 2022-01-22 22:18 | feat(triggers): harden PL/pgSQL immutability trigger error codes |
 | 113 | 2022-01-23 08:55 | feat(engine): implement deterministic core domain calculation pass |
 | 114 | 2022-01-23 09:38 | refactor(engine): tighten integer overflow and edge-case guards |
+| 115 | 2022-01-23 10:49 | perf(kernel): optimize hot-path memory layout and batch throughput |
