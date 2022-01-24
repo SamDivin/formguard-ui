@@ -42,3 +42,4 @@
 | 125 | 2022-01-24 15:22 | docs(adr): record architecture trade-offs and failure-mode mitigations |
 | 126 | 2022-01-24 15:31 | Merge feature branch: document trust boundaries and payload caps |
 | 127 | 2022-01-24 20:07 | chore(scaffold): initialize module layout and strict compiler flags |
+| 128 | 2022-01-24 20:33 | feat(schema): define strict Zod validation rules and boundary constraints |
