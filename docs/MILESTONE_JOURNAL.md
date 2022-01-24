@@ -32,3 +32,4 @@
 | 115 | 2022-01-23 10:49 | perf(kernel): optimize hot-path memory layout and batch throughput |
 | 116 | 2022-01-23 10:57 | feat(api): wire Express route handlers with correlation IDs |
 | 117 | 2022-01-23 10:58 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
+| 118 | 2022-01-24 09:25 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
