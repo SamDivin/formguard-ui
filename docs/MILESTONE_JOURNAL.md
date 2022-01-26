@@ -52,3 +52,4 @@
 | 135 | 2022-01-25 10:57 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
 | 136 | 2022-01-26 08:55 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
 | 137 | 2022-01-26 09:13 | Merge feature branch: add Kinyarwanda (RW), English (EN), and French (FR) copy |
+| 138 | 2022-01-26 09:34 | feat(ui): build responsive component hierarchy and status badges |
