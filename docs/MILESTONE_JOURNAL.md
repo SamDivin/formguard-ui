@@ -57,3 +57,4 @@
 | 140 | 2022-01-26 11:01 | fix(a11y): ensure keyboard tab order and ARIA live-region announcements |
 | 141 | 2022-01-26 14:07 | test(unit): add deterministic boundary and invariant unit assertions |
 | 142 | 2022-01-26 14:14 | test(security): attack prototype pollution, XSS vectors, and replay abuse |
+| 143 | 2022-01-26 14:47 | docs(adr): record architecture trade-offs and failure-mode mitigations |
