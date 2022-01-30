@@ -76,3 +76,9 @@
 | 159 | 2022-01-27 20:08 | test(unit): add deterministic boundary and invariant unit assertions |
 | 160 | 2022-01-27 20:34 | test(security): attack prototype pollution, XSS vectors, and replay abuse |
 | 161 | 2022-01-27 20:47 | docs(adr): record architecture trade-offs and failure-mode mitigations |
+| 162 | 2022-01-27 20:56 | docs(threat-model): document trust boundaries and payload caps |
+| 163 | 2022-01-27 21:36 | chore(scaffold): initialize module layout and strict compiler flags |
+| 164 | 2022-01-28 19:35 | feat(schema): define strict Zod validation rules and boundary constraints |
+| 165 | 2022-01-28 19:50 | feat(db): implement append-only ledger DDL and index constraints |
+| 166 | 2022-01-28 19:57 | feat(triggers): harden PL/pgSQL immutability trigger error codes |
+| 167 | 2022-01-30 09:02 | Merge feature branch: implement deterministic core domain calculation pass |
